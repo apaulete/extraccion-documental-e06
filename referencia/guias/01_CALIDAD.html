@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía de Calidad - Equipo 06</title>
+  <style>
+    :root{--ink:#101B3D;--primary:#0032A1;--teal:#0E6E66;--line:#E3E6EE;--bg:#F4F6FB;--surface:#fff;--text:#23262F;--mid:#5C6270}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+    header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 24px}
+    header .kicker{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+    header h1{margin:4px 0 0;font-size:24px;color:var(--ink)}
+    main{max-width:1100px;margin:0 auto;padding:24px;display:grid;gap:18px}
+    .hero{color:#fff;border-radius:18px;padding:28px;background:linear-gradient(120deg,var(--ink),var(--primary) 52%,var(--teal));box-shadow:0 14px 34px rgba(16,27,61,.16)}
+    .hero p{margin:8px 0 0;color:#D8E0F4;max-width:900px}
+    .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .pill{font-size:12px;font-weight:700;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+    .step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 24px rgba(16,27,61,.06)}
+    .step h2{margin:0 0 12px;font-size:19px;color:var(--ink);display:flex;gap:10px;align-items:center}
+    .num{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;flex:0 0 auto}
+    pre{margin:10px 0;background:#0F1730;color:#E8ECF8;padding:13px 14px;border-radius:12px;overflow:auto;font-size:13px;line-height:1.45}
+    code{font-family:Consolas,Menlo,monospace}
+    .inline{background:#EDF1FF;color:var(--primary);padding:2px 6px;border-radius:7px;font-size:.94em;font-weight:600}
+    table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+    th{background:#F8FAFF;color:#3A4152;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+    .note{padding:12px 14px;border-radius:12px;border:1px solid;margin:10px 0;font-size:14px}
+    .ok{background:#E7F3EC;border-color:#9CCBB0;color:#14532D}
+    .warn{background:#FDF3E6;border-color:#E9C28D;color:#7C4A00}
+    .error{background:#FBE7E7;border-color:#E2A6A6;color:#7F1D1D}
+    .small{color:var(--mid);font-size:12px}
+    ul,ol{margin:8px 0 0;padding-left:20px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="kicker">Equipo 06 · Extracción documental INDECOPI</div>
+  <h1>Guía de Calidad</h1>
+</header>
+
+<main>
+  <section class="hero">
+    <p>
+      Este rol verifica que el pipeline procese correctamente, revisa estados, errores y pruebas.
+      También valida que los mensajes de error sean claros y que no se suban secretos al repo.
+    </p>
+    <div class="pills">
+      <span class="pill">Rama: s09-calidad</span>
+      <span class="pill">Carpetas: calidad, tests</span>
+      <span class="pill">Entregable: resumen de estados</span>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">1</span> Clonar el repositorio</h2>
+    <pre><code>git clone https://github.com/apaulete/extraccion-documental-e06.git
+cd extraccion-documental-e06</code></pre>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">2</span> Activar entorno virtual</h2>
+    <pre><code>python -m venv .venv
+
+# Linux / macOS
+source .venv/bin/activate
+
+# Windows
+.\.venv\Scripts\activate
+
+python -m pip install pymupdf requests pydantic pytest</code></pre>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">3</span> Crear tu rama</h2>
+    <pre><code>git checkout main
+git pull origin main
+git checkout -b s09-calidad</code></pre>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">4</span> Carpetas asignadas</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Carpeta</th>
+          <th>Responsabilidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="inline">mi_pipeline/calidad</span></td>
+          <td>Resumen de estados, validaciones y errores frecuentes.</td>
+        </tr>
+        <tr>
+          <td><span class="inline">mi_pipeline/tests</span></td>
+          <td>Pruebas unitarias de secciones, encabezado y base de datos.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Si necesitas restaurar desde referencia:</p>
+    <pre><code># Linux / macOS
+cp -r referencia/mi_pipeline/calidad mi_pipeline/
+cp -r referencia/mi_pipeline/tests mi_pipeline/
+
+# Windows
+Copy-Item -Recurse -Force referencia\mi_pipeline\calidad mi_pipeline\
+Copy-Item -Recurse -Force referencia\mi_pipeline\tests mi_pipeline\</code></pre>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">5</span> Ejecutar pruebas</h2>
+    <pre><code>python -m pytest mi_pipeline/tests -q</code></pre>
+
+    <div class="note ok">
+      Debe mostrar tests passed. Si hay errores, reportar al líder o al rol correspondiente.
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">6</span> Generar una corrida de prueba</h2>
+    <p>Para no gastar API, se puede probar sin LLM:</p>
+    <pre><code>python -m mi_pipeline todo --entrada insumos --salida resultados --sin-llm</code></pre>
+
+    <p>Si hay API key y se quiere probar clasificación:</p>
+    <pre><code>python -m mi_pipeline clasificar --salida resultados</code></pre>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">7</span> Validar estados</h2>
+    <pre><code>python -m mi_pipeline.calidad.validar --salida resultados</code></pre>
+
+    <p>También puedes revisar errores directamente en SQLite:</p>
+    <pre><code>python -c "import sqlite3; c=sqlite3.connect('resultados/resoluciones.sqlite'); [print(r) for r in c.execute('select ubicacion_relativa, estado, mensaje_error from resoluciones where estado != \'ok\' order by estado')]"</code></pre>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">8</span> Resumen para el PR</h2>
+    <p>En el comentario del PR, incluir algo así:</p>
+    <pre><code>Total: 25
+Clasificados: 20
+Sin antecedentes: 3
+Sin texto: 1
+Error LLM: 1</code></pre>
+
+    <p>Además indicar:</p>
+    <ul>
+      <li>Si las pruebas pasan.</li>
+      <li>Si hay errores frecuentes.</li>
+      <li>Si algún mensaje de error no es claro.</li>
+      <li>Si existen filas con estado inesperado.</li>
+    </ul>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">9</span> Commit y PR</h2>
+    <pre><code>git status
+git add mi_pipeline/calidad mi_pipeline/tests
+git commit -m "S09 calidad: validaciones y resumen de estados"
+git push -u origin s09-calidad</code></pre>
+
+    <p>Luego abrir Pull Request hacia <span class="inline">main</span>.</p>
+  </section>
+</main>
+</body>
+</html>

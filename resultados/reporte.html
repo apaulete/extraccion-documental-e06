@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="es" data-theme="light" data-density="comodo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resoluciones INDECOPI · Reporte del pipeline</title>
+<style>
+:root{
+  --ink:#101B3D; --primary:#0032A1; --teal:#12A594; --amber:#ED8B00; --magenta:#C2185B;
+  --violet:#6D28D9; --success:#1B7F4B; --danger:#C62828; --info:#1D4ED8;
+  --text:#23262F; --mid:#5C6270; --faint:#8A90A0; --line:#E3E6EE;
+  --bg:#F4F6FB; --surface:#FFFFFF; --surface2:#F8FAFF; --scrim:rgba(16,27,61,.46);
+  --radius:10px; --shadow:0 10px 30px rgba(16,27,61,.10); --header-h:64px;
+  --grad-hero:linear-gradient(120deg,#101B3D 0%,#0032A1 46%,#0E6E66 100%);
+}
+[data-theme="dark"]{
+  --text:#E8ECF8; --mid:#A7AEC4; --faint:#7C849C; --line:#26304F;
+  --bg:#0C1226; --surface:#131B36; --surface2:#0F1730; --scrim:rgba(4,8,20,.62);
+  --shadow:0 12px 34px rgba(0,0,0,.42);
+  --grad-hero:linear-gradient(120deg,#0A1130 0%,#12308F 48%,#0B5E57 100%);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,"Source Sans Pro",Calibri,sans-serif;
+  font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+/* scrollbars con el lenguaje visual propio */
+*{scrollbar-width:thin; scrollbar-color:var(--primary) var(--surface2)}
+*::-webkit-scrollbar{width:11px;height:11px}
+*::-webkit-scrollbar-track{background:var(--surface2)}
+*::-webkit-scrollbar-thumb{background:linear-gradient(var(--primary),var(--teal));border-radius:8px;border:2px solid var(--surface2)}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(var(--teal),var(--amber))}
+
+/* fondo en capas: aurora + grano */
+.bg-aurora{position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(620px 420px at 12% -6%, color-mix(in srgb,var(--primary) 16%, transparent), transparent 70%),
+   radial-gradient(560px 420px at 92% 4%, color-mix(in srgb,var(--teal) 14%, transparent), transparent 70%),
+   radial-gradient(700px 520px at 70% 108%, color-mix(in srgb,var(--magenta) 9%, transparent), transparent 72%);}
+.bg-grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+[data-theme="dark"] .bg-grain{opacity:.07;mix-blend-mode:screen}
+
+/* header fijo */
+header{position:fixed;top:0;left:0;right:0;height:var(--header-h);z-index:50;
+  display:flex;align-items:center;gap:16px;padding:0 24px;
+  background:color-mix(in srgb,var(--surface) 86%, transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .seal{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;
+  background:var(--grad-hero);box-shadow:0 6px 16px rgba(0,50,161,.35);flex:0 0 auto}
+.brand .seal svg{width:21px;height:21px}
+.brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;color:var(--mid);font-size:11.5px;font-weight:500;white-space:nowrap}
+nav{display:flex;gap:4px;margin-left:8px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{color:var(--mid);text-decoration:none;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap;transition:.18s}
+nav a:hover{color:var(--primary);background:color-mix(in srgb,var(--primary) 9%, transparent)}
+nav a.active{color:#fff;background:var(--primary)}
+.hactions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.gen{color:var(--faint);font-size:11.5px;white-space:nowrap}
+
+/* botones */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;cursor:pointer;
+  transition:.16s;white-space:nowrap}
+.btn svg{width:16px;height:16px}
+.btn:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,50,161,.14)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:color-mix(in srgb,var(--primary) 86%, #000);color:#fff}
+.btn.icon{padding:8px 10px}
+.btn[aria-pressed="true"]{background:color-mix(in srgb,var(--primary) 12%, var(--surface));border-color:var(--primary);color:var(--primary)}
+
+main{max-width:1240px;margin:0 auto;padding:calc(var(--header-h) + 28px) 24px 64px}
+section{scroll-margin-top:calc(var(--header-h) + 20px);margin-bottom:56px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin:0 0 18px;flex-wrap:wrap}
+.sec-tag{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);
+  background:color-mix(in srgb,var(--teal) 12%, var(--surface));padding:4px 10px;border-radius:999px}
+.sec-head h2{margin:0;font-size:22px;font-weight:700;color:var(--text)}
+.sec-head .unit{color:var(--faint);font-size:13px;font-weight:500}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:16px;color:#fff;padding:40px 40px 34px;margin-bottom:28px;
+  background:var(--grad-hero);box-shadow:var(--shadow)}
+.hero::before{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero::after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;top:-260px;right:-140px;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(-70px,60px)}}
+.hero .eyebrow{position:relative;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9FE8E0;margin:0 0 10px}
+.hero h2{position:relative;margin:0 0 10px;font-size:32px;line-height:1.18;font-weight:800;max-width:820px}
+.hero p{position:relative;margin:0;color:#D7E0F5;font-size:15px;max-width:760px}
+.hero .hero-meta{position:relative;display:flex;gap:22px;margin-top:20px;flex-wrap:wrap;font-size:13px;color:#BCC9EA}
+.hero .hero-meta b{color:#fff}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:28px}
+.kpi{position:relative;background:var(--surface);border-radius:var(--radius);padding:18px 18px 16px;
+  box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--kpi)}
+.kpi-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--kpi);
+  background:color-mix(in srgb,var(--kpi) 13%, var(--surface));margin-bottom:12px}
+.kpi-ic svg{width:21px;height:21px}
+.kpi-val{font-size:32px;font-weight:800;line-height:1.05;color:var(--text);letter-spacing:-.5px}
+.kpi-label{font-size:13px;font-weight:600;color:var(--mid);margin-top:4px}
+.kpi-sub{font-size:11.5px;color:var(--faint);margin-top:2px}
+
+/* tarjetas / paneles */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.grid-2{display:grid;grid-template-columns:340px 1fr;gap:20px}
+.grid-2b{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel h3{margin:0 0 4px;font-size:15px;font-weight:700}
+.panel .lead{margin:0 0 16px;color:var(--mid);font-size:13px}
+.panel .lead b{color:var(--text)}
+
+/* donut + leyenda */
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.donut{width:190px;height:190px}
+.donut-num{font-size:30px;font-weight:800;fill:var(--text)}
+.donut-cap{font-size:10.5px;fill:var(--faint);letter-spacing:.06em}
+.legend{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:7px}
+.legend li{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--mid)}
+.legend .dot{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+.legend .lg-label{flex:1;color:var(--text);font-weight:600}
+.legend .lg-val{font-weight:700;color:var(--text)}
+.legend .lg-pct{color:var(--faint);font-size:11.5px;width:46px;text-align:right}
+
+/* barra de pipeline */
+.pipe{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--surface2);margin:6px 0 12px}
+.pipe span{height:100%;transition:width .6s ease}
+.pipe-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mid)}
+.pipe-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+
+/* gráficos */
+.chart svg{width:100%;height:auto;display:block}
+.bar-label{font-size:12.5px;fill:var(--mid);font-weight:600}
+.bar-val{font-size:12.5px;fill:var(--text);font-weight:700}
+.axis{stroke:var(--line);stroke-width:1.5}
+.bar-g rect{transition:filter .15s, opacity .15s}
+.bar-g:hover rect{filter:brightness(1.12)}
+.chart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  min-height:180px;color:var(--faint);border:1.5px dashed var(--line);border-radius:var(--radius)}
+.chart-empty svg{width:30px;height:30px}
+.chart-empty p{margin:0;font-size:13px}
+
+/* toolbar de detalle (controles vivos, siempre visibles) */
+.toolbar{position:sticky;top:var(--header-h);z-index:20;background:color-mix(in srgb,var(--surface) 92%, transparent);
+  backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;
+  display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.tb-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{position:relative;flex:1;min-width:220px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--faint)}
+.search input{width:100%;padding:10px 34px 10px 38px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);
+  color:var(--text);font:inherit;font-size:14px;transition:.16s}
+.search input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%, transparent)}
+.search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--faint);
+  cursor:pointer;font-size:16px;line-height:1;padding:4px;display:none}
+select{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);
+  font:inherit;font-size:13px;font-weight:600;cursor:pointer;max-width:230px}
+select:focus{outline:none;border-color:var(--primary)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface2);color:var(--mid);font:inherit;font-size:12.5px;font-weight:600;
+  padding:6px 12px;border-radius:999px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--faint))}
+.chip .n{color:var(--faint);font-weight:700}
+.chip:hover{border-color:var(--c,var(--primary));color:var(--text)}
+.chip[aria-pressed="true"]{background:color-mix(in srgb,var(--c,var(--primary)) 15%, var(--surface));
+  border-color:var(--c,var(--primary));color:var(--text)}
+.count{margin-left:auto;color:var(--mid);font-size:13px;font-weight:600;white-space:nowrap}
+.count b{color:var(--primary)}
+
+/* tabla */
+.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:900px}
+thead th{position:sticky;top:0;background:var(--surface2);z-index:5;text-align:left;padding:0;border-bottom:2px solid var(--line)}
+thead th button{width:100%;text-align:left;background:none;border:none;font:inherit;font-size:11.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--mid);padding:13px 14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+thead th button:hover{color:var(--primary)}
+thead th .arr{opacity:.35;font-size:10px}
+thead th.sorted .arr{opacity:1;color:var(--primary)}
+tbody td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--text)}
+[data-density="compact"] tbody td{padding:7px 14px;font-size:12.5px}
+tbody tr{cursor:pointer;transition:background .13s}
+tbody tr:hover{background:color-mix(in srgb,var(--primary) 6%, var(--surface))}
+tbody tr:last-child td{border-bottom:none}
+.c-nro{font-weight:700;white-space:nowrap}
+.c-nro .rowbtn{border:none;background:color-mix(in srgb,var(--primary) 10%, var(--surface));color:var(--primary);
+  width:24px;height:24px;border-radius:7px;cursor:pointer;display:inline-grid;place-items:center;margin-right:9px;vertical-align:middle;transition:.15s}
+.c-nro .rowbtn svg{width:14px;height:14px}
+tbody tr:hover .rowbtn{background:var(--primary);color:#fff}
+.c-fecha{white-space:nowrap;color:var(--mid);font-variant-numeric:tabular-nums}
+.c-pdf{text-align:center}
+.pdflink{color:var(--primary);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;transition:.15s}
+.pdflink svg{width:16px;height:16px}
+.pdflink:hover{background:color-mix(in srgb,var(--primary) 12%, var(--surface))}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;
+  background:color-mix(in srgb,var(--b) 15%, var(--surface));color:color-mix(in srgb,var(--b) 76%, #141414);white-space:nowrap}
+[data-theme="dark"] .badge{color:color-mix(in srgb,var(--b) 72%, #ffffff)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--b)}
+.motivo-pill{display:inline-block;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:12px;font-weight:600;color:var(--text);background:var(--surface2);border:1px solid var(--line);
+  padding:3px 10px;border-radius:999px;vertical-align:middle}
+.empty-filter{padding:40px;text-align:center;color:var(--faint);font-size:14px;display:none}
+
+/* drawer de detalle */
+.scrim{position:fixed;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s;z-index:80}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--surface);z-index:90;
+  transform:translateX(102%);transition:transform .3s cubic-bezier(.22,.9,.3,1);box-shadow:-16px 0 48px rgba(16,27,61,.28);
+  display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:flex-start;gap:12px;padding:20px 22px;border-bottom:1px solid var(--line)}
+.drawer-head .t{flex:1;min-width:0}
+.drawer-head h3{margin:0 0 6px;font-size:18px;font-weight:800}
+.drawer-head .x{border:1px solid var(--line);background:var(--surface2);color:var(--mid);width:34px;height:34px;border-radius:9px;
+  cursor:pointer;display:grid;place-items:center;flex:0 0 auto;transition:.15s}
+.drawer-head .x:hover{color:var(--danger);border-color:var(--danger)}
+.drawer-head .x svg{width:16px;height:16px}
+.drawer-body{padding:20px 22px;overflow-y:auto;flex:1}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.dfield{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.dfield .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.dfield .v{font-size:13.5px;font-weight:600;color:var(--text);margin-top:3px;word-break:break-word}
+.dfield.wide{grid-column:1/-1}
+.callout{display:flex;gap:10px;border-radius:9px;padding:12px 14px;margin-bottom:16px;font-size:13px;
+  background:color-mix(in srgb,var(--danger) 11%, var(--surface));border:1px solid color-mix(in srgb,var(--danger) 40%, var(--line));
+  color:color-mix(in srgb,var(--danger) 80%, #141414)}
+[data-theme="dark"] .callout{color:color-mix(in srgb,var(--danger) 70%, #fff)}
+.callout svg{width:18px;height:18px;flex:0 0 auto;color:var(--danger)}
+.dsec-title{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+.ant-box{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:14px 16px;max-height:340px;overflow:auto;
+  font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--text);font-family:inherit}
+.drawer-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
+
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;
+  padding:11px 20px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.28s;z-index:120;
+  box-shadow:0 10px 30px rgba(16,27,61,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{max-width:1240px;margin:0 auto;padding:0 24px 48px;color:var(--faint);font-size:12px;line-height:1.6}
+footer b{color:var(--mid)}
+
+/* reveal / entrada */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+.hero .eyebrow,.hero h2,.hero p,.hero .hero-meta{opacity:0;animation:rise .7s ease forwards}
+.hero h2{animation-delay:.12s}.hero p{animation-delay:.24s}.hero .hero-meta{animation-delay:.36s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+@media (max-width:1080px){.kpis{grid-template-columns:repeat(3,1fr)}.grid-2{grid-template-columns:1fr}.grid-2b{grid-template-columns:1fr}}
+@media (max-width:720px){
+  header{padding:0 14px;gap:10px}.brand small,.gen{display:none}nav{display:none}
+  main{padding:calc(var(--header-h) + 18px) 14px 48px}.hero{padding:28px 22px}.hero h2{font-size:24px}
+  .kpis{grid-template-columns:repeat(2,1fr)}.dgrid{grid-template-columns:1fr}.count{margin-left:0;width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}.hero .eyebrow,.hero h2,.hero p,.hero .hero-meta{opacity:1}
+}
+</style>
+</head>
+<body>
+<div class="bg-aurora"></div><div class="bg-grain"></div>
+
+<header>
+  <div class="brand">
+    <span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v5l2 3H7l2-3z"/><path d="M5 14h14v4H5z"/><path d="M4 21h16"/></svg></span>
+    <div><h1>Resoluciones INDECOPI</h1><small>Extracción · clasificación IA · control</small></div>
+  </div>
+  <nav id="nav">
+    <a href="#resumen" class="active">Resumen</a>
+    <a href="#motivos">Motivos</a>
+    <a href="#entidades">Entidades</a>
+    <a href="#cronologia">Cronología</a>
+    <a href="#detalle">Detalle</a>
+  </nav>
+  <div class="hactions">
+    <span class="gen">Generado 27/11/2026 15:16 UTC</span>
+    <button class="btn icon" id="theme-btn" title="Cambiar tema" aria-label="Cambiar tema">
+      <span class="ic-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="ic-sun" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- RESUMEN -->
+  <section id="resumen">
+    <div class="hero">
+      <p class="eyebrow">Pipeline de extracción documental</p>
+      <h2>10 resoluciones cargadas, pendientes de clasificación</h2>
+      <p>Ejecuta la etapa de clasificación con IA para identificar el motivo de cada reclamo.</p>
+      <div class="hero-meta">
+        <span><b>10</b> resoluciones</span>
+        <span><b>0</b> clasificadas por IA</span>
+        <span><b>7</b> entidades denunciadas</span>
+        <span>Periodo <b>2026–2026</b></span>
+      </div>
+    </div>
+
+    <div class="kpis"><article class="kpi reveal" style="--kpi:#0032A1"><div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg></div><div class="kpi-body"><div class="kpi-val">10</div><div class="kpi-label">Resoluciones</div><div class="kpi-sub">documentos en la base</div></div></article><article class="kpi reveal" style="--kpi:#1B7F4B"><div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div><div class="kpi-body"><div class="kpi-val">0</div><div class="kpi-label">Clasificadas por IA</div><div class="kpi-sub">0% del total</div></div></article><article class="kpi reveal" style="--kpi:#12A594"><div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div><div class="kpi-body"><div class="kpi-val">10</div><div class="kpi-label">Con antecedentes</div><div class="kpi-sub">100% del total</div></div></article><article class="kpi reveal" style="--kpi:#C62828"><div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg></div><div class="kpi-body"><div class="kpi-val">0</div><div class="kpi-label">Con error</div><div class="kpi-sub">revisar mensaje de error</div></div></article><article class="kpi reveal" style="--kpi:#C2185B"><div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18"/><path d="M12 9l8 2v10"/><path d="M7 9h2M7 13h2M7 17h2M15 13h2M15 17h2"/></svg></div><div class="kpi-body"><div class="kpi-val">7</div><div class="kpi-label">Entidades</div><div class="kpi-sub">denunciados distintos</div></div></article><article class="kpi reveal" style="--kpi:#ED8B00"><div class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div class="kpi-body"><div class="kpi-val">2026–2026</div><div class="kpi-label">Periodo</div><div class="kpi-sub">años con resoluciones</div></div></article></div>
+
+    <div class="grid-2">
+      <div class="panel reveal">
+        <h3>Estados del pipeline</h3>
+        <p class="lead">Distribución de las <b>10</b> resoluciones por estado de procesamiento.</p>
+        <div class="donut-wrap"><svg viewBox="0 0 160 160" class="donut" role="img" aria-label="Distribución por estado del pipeline"><circle cx="80" cy="80" r="54.0" fill="none" stroke="#1D4ED8" stroke-width="22" stroke-dasharray="339.292 0.000" stroke-dashoffset="-0.000" transform="rotate(-90 80 80)"><title>Extraído: 10 (100.0%)</title></circle><text x="80" y="76" text-anchor="middle" class="donut-num">10</text><text x="80" y="94" text-anchor="middle" class="donut-cap">resoluciones</text></svg><ul class="legend"><li><span class="dot" style="background:#1D4ED8"></span><span class="lg-label">Extraído</span><span class="lg-val">10</span><span class="lg-pct">100%</span></li></ul></div>
+      </div>
+      <div class="panel reveal">
+        <h3>Avance de procesamiento</h3>
+        <p class="lead">De la carga del PDF a la clasificación del motivo por IA.</p>
+        <div class="pipe"><span style="width:100.00%;background:#1D4ED8" title="Extraído: 10"></span></div>
+        <div class="pipe-legend"><span><i style="background:#1D4ED8"></i>Extraído · <b>10</b></span></div>
+        <div style="margin-top:22px">
+          <h3>Cobertura de extracción</h3>
+          <p class="lead">Sección de antecedentes detectada y motivo clasificado.</p>
+          <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--mid);margin-bottom:5px"><span>Antecedentes detectados</span><span style="color:var(--text)">10 · 100%</span></div><div style="height:10px;border-radius:999px;background:var(--surface2);overflow:hidden"><div style="height:100%;width:100%;background:#12A594;border-radius:999px"></div></div></div><div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--mid);margin-bottom:5px"><span>Motivo clasificado</span><span style="color:var(--text)">0 · 0%</span></div><div style="height:10px;border-radius:999px;background:var(--surface2);overflow:hidden"><div style="height:100%;width:0%;background:#1B7F4B;border-radius:999px"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOTIVOS -->
+  <section id="motivos">
+    <div class="sec-head"><span class="sec-tag">1 · Hallazgo</span><h2>Motivo del reclamo</h2><span class="unit">N.º de resoluciones</span></div>
+    <div class="panel reveal"><p class="lead">Aún no hay motivos clasificados por IA.</p><div class="chart"><div class="chart-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><p>Sin datos para graficar</p></div></div></div>
+  </section>
+
+  <!-- ENTIDADES -->
+  <section id="entidades">
+    <div class="sec-head"><span class="sec-tag">2 · Concentración</span><h2>CMAC PIURA S.A.C. lidera las denuncias</h2><span class="unit">N.º de resoluciones</span></div>
+    <div class="panel reveal"><p class="lead">Entidades denunciadas en <b>10</b> resoluciones. La primera concentra <b>3</b> casos.</p><div class="chart"><svg viewBox="0 0 720 296" class="hbar" role="img"><g class="bar-g"><title>CMAC PIURA S.A.C.: 3</title><text x="232" y="32" text-anchor="end" class="bar-label">CMAC PIURA S.A.C.</text><rect x="244" y="16" width="400.0" height="22" rx="4" fill="#ED8B00"/><text x="652.0" y="32" class="bar-val">3</text></g><g class="bar-g"><title>BANCO DE CRÉDITO DEL PERÚ S.A.: 2</title><text x="232" y="72" text-anchor="end" class="bar-label">BANCO DE CRÉDITO DEL PERÚ S.A.</text><rect x="244" y="56" width="266.7" height="22" rx="4" fill="#C3CAD9"/><text x="518.7" y="72" class="bar-val">2</text></g><g class="bar-g"><title>BANCO: 1</title><text x="232" y="112" text-anchor="end" class="bar-label">BANCO</text><rect x="244" y="96" width="133.3" height="22" rx="4" fill="#C3CAD9"/><text x="385.3" y="112" class="bar-val">1</text></g><g class="bar-g"><title>ALFIN BANCO S.A.: 1</title><text x="232" y="152" text-anchor="end" class="bar-label">ALFIN BANCO S.A.</text><rect x="244" y="136" width="133.3" height="22" rx="4" fill="#C3CAD9"/><text x="385.3" y="152" class="bar-val">1</text></g><g class="bar-g"><title>BANCO BBVA PERÚ S.A.: 1</title><text x="232" y="192" text-anchor="end" class="bar-label">BANCO BBVA PERÚ S.A.</text><rect x="244" y="176" width="133.3" height="22" rx="4" fill="#C3CAD9"/><text x="385.3" y="192" class="bar-val">1</text></g><g class="bar-g"><title>MIBANCO – BANCO DE LA MICROEMPRESA S.A.: 1</title><text x="232" y="232" text-anchor="end" class="bar-label">MIBANCO – BANCO DE LA MICROEMPR…</text><rect x="244" y="216" width="133.3" height="22" rx="4" fill="#C3CAD9"/><text x="385.3" y="232" class="bar-val">1</text></g><g class="bar-g"><title>INFINANCE XP S.A.: 1</title><text x="232" y="272" text-anchor="end" class="bar-label">INFINANCE XP S.A.</text><rect x="244" y="256" width="133.3" height="22" rx="4" fill="#C3CAD9"/><text x="385.3" y="272" class="bar-val">1</text></g></svg></div></div>
+  </section>
+
+  <!-- CRONOLOGÍA -->
+  <section id="cronologia">
+    <div class="sec-head"><span class="sec-tag">3 · Evolución</span><h2>Resoluciones por año</h2><span class="unit">N.º según fecha de resolución</span></div>
+    <div class="panel reveal"><p class="lead">Año con más resoluciones: <b>2026</b> (10 casos).</p><div class="chart"><svg viewBox="0 0 720 232" class="vbar" role="img"><line x1="44" y1="186" x2="700" y2="186" class="axis"/><g class="bar-g"><title>2026: 10 resoluciones</title><rect x="340.0" y="34.0" width="64.0" height="152.0" rx="4" fill="#ED8B00"/><text x="372.0" y="26.0" text-anchor="middle" class="bar-val">10</text><text x="372.0" y="206" text-anchor="middle" class="bar-label">2026</text></g></svg></div></div>
+  </section>
+
+  <!-- DETALLE -->
+  <section id="detalle">
+    <div class="sec-head"><span class="sec-tag">4 · Detalle</span><h2>Resoluciones procesadas</h2><span class="unit">clic en una fila para ver el expediente</span></div>
+
+    <div class="toolbar">
+      <div class="tb-row">
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" type="search" placeholder="Buscar por N°, denunciante, entidad o motivo…" autocomplete="off"><button class="clear" id="q-clear" aria-label="Limpiar">×</button></div>
+        <select id="f-motivo" title="Filtrar por motivo"><option value="">Todos los motivos</option></select>
+        <select id="f-entidad" title="Filtrar por entidad"><option value="">Todas las entidades</option><option value="ALFIN BANCO S.A.">ALFIN BANCO S.A.</option><option value="BANCO">BANCO</option><option value="BANCO BBVA PERÚ S.A.">BANCO BBVA PERÚ S.A.</option><option value="BANCO DE CRÉDITO DEL PERÚ S.A.">BANCO DE CRÉDITO DEL PERÚ S.A.</option><option value="CMAC PIURA S.A.C.">CMAC PIURA S.A.C.</option><option value="INFINANCE XP S.A.">INFINANCE XP S.A.</option><option value="MIBANCO – BANCO DE LA MICROEMPRESA S.A.">MIBANCO – BANCO DE LA MICROEMPRESA S.A.</option></select>
+        <select id="f-sort" title="Ordenar">
+          <option value="fecha_desc">Fecha ↓ (reciente)</option>
+          <option value="fecha_asc">Fecha ↑ (antigua)</option>
+          <option value="nro_asc">N° resolución A–Z</option>
+          <option value="denunciante_asc">Denunciante A–Z</option>
+          <option value="denunciado_asc">Entidad A–Z</option>
+          <option value="motivo_asc">Motivo A–Z</option>
+        </select>
+        <button class="btn" id="density-btn" aria-pressed="false" title="Alternar densidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Compacto</span></button>
+        <button class="btn" id="reset-btn" title="Restablecer filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Limpiar</span></button>
+        <button class="btn primary" id="export-btn" title="Exportar filas visibles a CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg><span>Exportar CSV</span></button>
+      </div>
+      <div class="tb-row">
+        <div class="chips" id="chips"><button class="chip" data-estado="todos" aria-pressed="true" style="--c:#0032A1">Todos <span class="n">10</span></button><button class="chip" data-estado="extraido" aria-pressed="false" style="--c:#1D4ED8"><i></i>Extraído <span class="n">10</span></button></div>
+        <span class="count" id="count"></span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-k="nro"><button data-key="nro">N° resolución <span class="arr">↕</span></button></th>
+          <th data-k="fecha"><button data-key="fecha">Fecha <span class="arr">↕</span></button></th>
+          <th data-k="denunciante"><button data-key="denunciante">Denunciante <span class="arr">↕</span></button></th>
+          <th data-k="denunciado"><button data-key="denunciado">Denunciado (entidad) <span class="arr">↕</span></button></th>
+          <th data-k="motivo"><button data-key="motivo">Motivo del reclamo <span class="arr">↕</span></button></th>
+          <th data-k="estado"><button data-key="estado">Estado <span class="arr">↕</span></button></th>
+          <th>PDF</th>
+        </tr></thead>
+        <tbody id="tbody"><tr data-ubi="2876-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="BANCO" data-fecha="2026-07-15" data-nro="2876-2026/SPC-INDECOPI" data-denunciante="ANTONIO JUNIOR ASPAJO PAREDES" data-denunciado="BANCO" data-search="2876-2026/spc-indecopi antonio junior aspajo paredes banco  extraido 2876-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>2876-2026/SPC-INDECOPI</td><td class="c-fecha">2026-07-15</td><td>ANTONIO JUNIOR ASPAJO PAREDES</td><td>BANCO</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/2876-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr><tr data-ubi="2811-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="CMAC PIURA S.A.C." data-fecha="2026-07-13" data-nro="2811-2026/SPC-INDECOPI" data-denunciante="ENRIQUE SALVADOR DÍAZ JIMÉNEZ" data-denunciado="CMAC PIURA S.A.C." data-search="2811-2026/spc-indecopi enrique salvador diaz jimenez cmac piura s.a.c.  extraido 2811-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>2811-2026/SPC-INDECOPI</td><td class="c-fecha">2026-07-13</td><td>ENRIQUE SALVADOR DÍAZ JIMÉNEZ</td><td>CMAC PIURA S.A.C.</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/2811-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr><tr data-ubi="2648-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="ALFIN BANCO S.A." data-fecha="2026-07-06" data-nro="2648-2026/SPC-INDECOPI" data-denunciante="MARITZA CONSUELO BARRERA MELÉNDEZ" data-denunciado="ALFIN BANCO S.A." data-search="2648-2026/spc-indecopi maritza consuelo barrera melendez alfin banco s.a.  extraido 2648-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>2648-2026/SPC-INDECOPI</td><td class="c-fecha">2026-07-06</td><td>MARITZA CONSUELO BARRERA MELÉNDEZ</td><td>ALFIN BANCO S.A.</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/2648-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr><tr data-ubi="2649-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="BANCO BBVA PERÚ S.A." data-fecha="2026-07-06" data-nro="2649-2026/SPC-INDECOPI" data-denunciante="HUBERT OSWALDO HUANCA TTITO" data-denunciado="BANCO BBVA PERÚ S.A." data-search="2649-2026/spc-indecopi hubert oswaldo huanca ttito banco bbva peru s.a.  extraido 2649-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>2649-2026/SPC-INDECOPI</td><td class="c-fecha">2026-07-06</td><td>HUBERT OSWALDO HUANCA TTITO</td><td>BANCO BBVA PERÚ S.A.</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/2649-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr><tr data-ubi="2402-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="MIBANCO – BANCO DE LA MICROEMPRESA S.A." data-fecha="2026-06-18" data-nro="2402-2026/SPC-INDECOPI" data-denunciante="EMILIO PEÑA GALECIO" data-denunciado="MIBANCO – BANCO DE LA MICROEMPRESA S.A." data-search="2402-2026/spc-indecopi emilio pena galecio mibanco – banco de la microempresa s.a.  extraido 2402-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>2402-2026/SPC-INDECOPI</td><td class="c-fecha">2026-06-18</td><td>EMILIO PEÑA GALECIO</td><td>MIBANCO – BANCO DE LA MICROEMPRESA S.A.</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/2402-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr><tr data-ubi="2403-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="BANCO DE CRÉDITO DEL PERÚ S.A." data-fecha="2026-06-18" data-nro="2403-2026/SPC-INDECOPI" data-denunciante="CRISTINA MARIBEL SICHEZ COBA" data-denunciado="BANCO DE CRÉDITO DEL PERÚ S.A." data-search="2403-2026/spc-indecopi cristina maribel sichez coba banco de credito del peru s.a.  extraido 2403-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>2403-2026/SPC-INDECOPI</td><td class="c-fecha">2026-06-18</td><td>CRISTINA MARIBEL SICHEZ COBA</td><td>BANCO DE CRÉDITO DEL PERÚ S.A.</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/2403-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr><tr data-ubi="2283-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="INFINANCE XP S.A." data-fecha="2026-06-15" data-nro="2283-2026/SPC-INDECOPI" data-denunciante="GLORIA SADITH OCHOA RAMÍREZ" data-denunciado="INFINANCE XP S.A." data-search="2283-2026/spc-indecopi gloria sadith ochoa ramirez infinance xp s.a.  extraido 2283-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>2283-2026/SPC-INDECOPI</td><td class="c-fecha">2026-06-15</td><td>GLORIA SADITH OCHOA RAMÍREZ</td><td>INFINANCE XP S.A.</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/2283-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr><tr data-ubi="2061-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="CMAC PIURA S.A.C." data-fecha="2026-06-01" data-nro="2061-2026/SPC-INDECOPI" data-denunciante="LILIANA SANTOLALLA SPOHR" data-denunciado="CMAC PIURA S.A.C." data-search="2061-2026/spc-indecopi liliana santolalla spohr cmac piura s.a.c.  extraido 2061-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>2061-2026/SPC-INDECOPI</td><td class="c-fecha">2026-06-01</td><td>LILIANA SANTOLALLA SPOHR</td><td>CMAC PIURA S.A.C.</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/2061-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr><tr data-ubi="1742-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="CMAC PIURA S.A.C." data-fecha="2026-05-13" data-nro="1742-2026/SPC-INDECOPI" data-denunciante="IVÁN CARTER COTRINA ANGULO" data-denunciado="CMAC PIURA S.A.C." data-search="1742-2026/spc-indecopi ivan carter cotrina angulo cmac piura s.a.c.  extraido 1742-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>1742-2026/SPC-INDECOPI</td><td class="c-fecha">2026-05-13</td><td>IVÁN CARTER COTRINA ANGULO</td><td>CMAC PIURA S.A.C.</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/1742-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr><tr data-ubi="1481-2026_SPC.pdf" data-estado="extraido" data-motivo="" data-entidad="BANCO DE CRÉDITO DEL PERÚ S.A." data-fecha="2026-04-27" data-nro="1481-2026/SPC-INDECOPI" data-denunciante="JOSÉ MANUEL MILLONES PÉREZ" data-denunciado="BANCO DE CRÉDITO DEL PERÚ S.A." data-search="1481-2026/spc-indecopi jose manuel millones perez banco de credito del peru s.a.  extraido 1481-2026_spc.pdf"><td class="c-nro"><button class="rowbtn" aria-label="Ver detalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>1481-2026/SPC-INDECOPI</td><td class="c-fecha">2026-04-27</td><td>JOSÉ MANUEL MILLONES PÉREZ</td><td>BANCO DE CRÉDITO DEL PERÚ S.A.</td><td><span class="motivo-pill" title="">—</span></td><td><span class="badge" style="--b:#1D4ED8"><i></i>Extraído</span></td><td class="c-pdf"><a class="pdflink" href="../insumos/1481-2026_SPC.pdf" target="_blank" rel="noopener" title="Abrir PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg></a></td></tr></tbody>
+      </table>
+      <div class="empty-filter" id="empty-filter">Ninguna resolución coincide con los filtros actuales.</div>
+    </div>
+    <noscript><p style="color:var(--mid);font-size:13px;margin-top:12px">El reporte es completamente legible sin JavaScript; la búsqueda, los filtros y el panel de detalle requieren JavaScript.</p></noscript>
+  </section>
+</main>
+
+<footer>
+  <p><b>Fuente:</b> base SQLite del pipeline (<code>resoluciones.sqlite</code>) · <b>10</b> resoluciones · generado 27/11/2026 15:16 UTC.</p>
+  <p>Los motivos son clasificados por un modelo de IA (NVIDIA) a partir de la sección de antecedentes; los casos marcados requieren revisión humana. Los enlaces PDF apuntan a la carpeta de insumos relativa a este archivo.</p>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Detalle de resolución" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="t"><h3 id="drawer-title">Detalle</h3><div id="drawer-badge"></div></div>
+    <button class="x" id="drawer-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-foot">
+    <a class="btn primary" id="drawer-pdf" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v6H5V6h6"/></svg><span>Abrir PDF</span></a>
+    <button class="btn" id="drawer-copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copiar JSON</span></button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var DATA = [{"ubi": "2876-2026_SPC.pdf", "nro": "2876-2026/SPC-INDECOPI", "fecha": "2026-07-15", "denunciante": "ANTONIO JUNIOR ASPAJO PAREDES", "denunciado": "BANCO", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nPor Resolución 4320-2025/CC1 del 26 de noviembre de 2025, la Comisión de \nProtección al Consumidor – Sede Lima Sur N°1 resolvió lo siguiente respecto \nde la denuncia interpuesta el 11 de abril de 2025, por el señor Antonio Junior \nAspajo Paredes -en adelante, el señor Aspajo- contra Banco Internacional del \nPerú S.A.A. – Interbank -en adelante, el Banco-: \n \ni) \nDeclarar fundada la denuncia interpuesta contra el Banco, por su \nallanamiento a las infracciones de los artículos 18 y 19 de la Ley 29571, \nCódigo de Protección y Defensa del Consumidor -en adelante, el Código-\nreferidas a que no adoptó las medidas de seguridad para debitar 5 \noperaciones no reconocidas de la Cuenta Simple en soles 898-*-6486** \ndel denunciante, 1 operación no reconocida de la Cuenta Simple en \ndólares 898-*-298** del denunciante y 7 operaciones no reconocidas de \nla Cuenta en Soles Millonaria 7060-*-286** del denunciante, \nsancionándolo con 3 amonestaciones. \nii) \nDeclarar fundada la denuncia interpuesta contra el Banco, por su \nallanamiento a la infracción de los artículos 18 y 19 del Código referida a \nque no adoptó las medidas de seguridad para cargar 19 operaciones no \nreconocidas en la tarjeta de crédito 422224****6006 del denunciante, \nsancionándolo con una amonestación. \niii) \nDeclarar infundada la denuncia interpuesta contra el Banco, por presunta \ninfracción de los artículos 18 y 19 del Código, respecto de las medidas \nde seguridad adoptadas para cargar 2 operaciones a la tarjeta de crédito \npreviamente mencionada.  \niv) \nOrdenar al Banco el cumplimiento de medidas correctivas, condenándolo \nal pago de las costas del procedimiento, exonerándolo del pago de los \ncostos en atención al allanamiento formulado y disponiendo su \ninscripción en el Registro de Infracciones y Sanciones del Indecopi. \n \n\nTRIBUNAL DE DEFENSA DE LA COMPETENCIA \nY DE LA PROPIEDAD INTELECTUAL \nSala Especializada en Protección al Consumidor \n \nRESOLUCIÓN 2876-2026/SPC-INDECOPI \n \nEXPEDIENTE 0870-2025/CC1 \n \n \n \nM-SPC-13/1B \n2/3 \n \nINSTITUTO NACIONAL DE DEFENSA DE LA COMPETENCIA Y DE LA PROTECCIÓN DE LA PROPIEDAD INTELECTUAL \nCalle De la Prosa 104, San Borja, Lima 41 - Perú Telf: 224 7800 / Fax: 224 0348 \nE-mail: postmaster@indecopi.gob.pe / Web: www.indecopi.gob.pe \n2. \nEl 29 de diciembre de 2025, el Banco apeló la Resolución 4320-2025/CC1, en \nel extremo de las medidas correctivas y el pago de costas del procedimiento. \nPosteriormente, mediante escrito del 17 de marzo de 2026, el Banco se \ndesistió del referido recurso, señalando haber cumplido con las medidas \ncorrectivas y el pago de las costas del procedimiento ordenadas por la \nComisión.", "creacion": "2026-11-27T15:15:37+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/2876-2026_SPC.pdf"}, {"ubi": "2811-2026_SPC.pdf", "nro": "2811-2026/SPC-INDECOPI", "fecha": "2026-07-13", "denunciante": "ENRIQUE SALVADOR DÍAZ JIMÉNEZ", "denunciado": "CMAC PIURA S.A.C.", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nMediante Resolución 0289-2025/INDECOPI-LAM del 5 de mayo de 2025, la \nComisión de la Oficina Regional del Indecopi de Lambayeque -en adelante, la \nComisión-declaró fundada la denuncia interpuesta el 11 de octubre de 2024 \npor el señor Enrique Salvador Díaz Jiménez contra CMAC Piura S.A.C. -en \nadelante, la Caja- por no haber adoptado las medidas de seguridad necesarias \npara debitar 1 operación no reconocida de S/ 18 604,50 de su Cuenta de \nAhorros 2010******570, sancionándola con 6,89 UIT, ordenándole el \ncumplimiento de una medida correctiva, condenándola al pago de las costas y \nde los costos del procedimiento y disponiendo su inscripción en el Registro de \nInfracciones y Sanciones del Indecopi. \n \n2. \nEl 21 de mayo de 2025, el Banco apeló la Resolución 0289-2025/INDECOPI-\nLAM y, el 1 de junio de 2026 se llevó a cabo una audiencia de conciliación, en \nla que las partes arribaron a un acuerdo.", "creacion": "2026-11-27T15:15:37+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/2811-2026_SPC.pdf"}, {"ubi": "2648-2026_SPC.pdf", "nro": "2648-2026/SPC-INDECOPI", "fecha": "2026-07-06", "denunciante": "MARITZA CONSUELO BARRERA MELÉNDEZ", "denunciado": "ALFIN BANCO S.A.", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nPor Resolución 1212-2024/ILN-CPC del 26 de diciembre de 2024, la Comisión de \nProtección al Consumidor – Sede Lima Norte -en adelante, la Comisión- declaró \nfundada la denuncia interpuesta el 8 de noviembre de 2021 por la señora Maritza \nConsuelo Barrera Meléndez -en adelante, la señora Barrera- contra Alfin Banco \nS.A. -en adelante, el Banco-, toda vez que le otorgó indebidamente un préstamo \nsin haber sido solicitado, sancionándolo con 11,6 UIT, ordenándole el \ncumplimiento de medidas correctivas1, condenándola al pago de las costas y \ncostos del procedimiento; y disponiendo su inscripción en el Registro de \nInfracciones y Sanciones del Indecopi. Dicha decisión fue apelada por la \ndenunciante (sólo en el extremo de las medidas correctiva) y el Banco el 30 de \nenero de 2025, respectivamente. \n \n2. \nEl 11 de setiembre de 2025 la señora Barrera se desistió de su pretensión y del \nprocedimiento por lo que solicitó su conclusión anticipada, mientras que el 30 de \nabril de 2026, el Banco comunicó haber llegado a un acuerdo mediante \ntransacción extrajudicial con la denunciante el 7 de mayo de 20252.", "creacion": "2026-11-27T15:15:37+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/2648-2026_SPC.pdf"}, {"ubi": "2649-2026_SPC.pdf", "nro": "2649-2026/SPC-INDECOPI", "fecha": "2026-07-06", "denunciante": "HUBERT OSWALDO HUANCA TTITO", "denunciado": "BANCO BBVA PERÚ S.A.", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nMediante Resolución 314-2025/INDECOPI-AQP del 8 de mayo de 2025, la \nComisión de la Oficina Regional del Indecopi de Arequipa -en adelante, la \nComisión- declaró fundada la denuncia interpuesta por el señor Hubert \nOswaldo Huanca Ttito – en adelante, el señor Huanca- contra Banco BBVA \nPerú S.A. – en adelante, el Banco- por infracción del artículo 19 de la Ley \n29571, Código de Protección y Defensa del Consumidor, toda vez que el \nBanco negó injustificadamente que el denunciante contrate cuentas de ahorros \nde las empresas donde es representante legal, sancionándolo con 2,5 UIT, \nordenándole el cumplimiento de una medida correctiva1, condenándolo al pago \nde las costas y costos del procedimiento y dispuso su inscripción en el Registro \nde Infracciones y Sanciones del Indecopi. \n \n2. \nEl 11 de junio de 2025, el Banco apeló la Resolución 314-2025/INDECOPI-\nAQP, en el extremo previamente señalado; no obstante, el 12 de junio de 2026 \nse llevó a cabo una audiencia de conciliación, en la que las partes arribaron a \nun acuerdo conciliatorio.", "creacion": "2026-11-27T15:15:37+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/2649-2026_SPC.pdf"}, {"ubi": "2402-2026_SPC.pdf", "nro": "2402-2026/SPC-INDECOPI", "fecha": "2026-06-18", "denunciante": "EMILIO PEÑA GALECIO", "denunciado": "MIBANCO – BANCO DE LA MICROEMPRESA S.A.", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nPor Resolución 245-2025/INDECOPI-PIU del 9 de abril de 2025, la Comisión \nde la Oficina Regional del Indecopi de Piura – en adelante, la Comisión- decidió \ndeclarar fundada la denuncia interpuesta por el señor Emilio Peña Galecio -en \nadelante, el señor Peña- contra Mibanco – Banco de la Microempresa S.A.1 -\nen adelante, el Banco-, por: a) Haber atribuido al señor Peña la contratación \nde 2 préstamos, sancionándolo con 11,60 UIT; y, b) No haber adoptado las \nmedidas de seguridad necesarias a fin de evitar que se debiten 2 operaciones \nde la cuenta del denunciante, sancionándolo con 2 UIT. Asimismo, se ordenó \nal proveedor el cumplimiento de las medidas correctivas, el pago de las costas \ny de los costos del procedimiento y su inscripción en el Registro de \nInfracciones y Sanciones del Indecopi. \n \n2. \nEl 22 de mayo de 2025, el Banco apeló la Resolución 0245-2025/INDECOPI-\nPIU y, el 15 de mayo de 2026 el señor Peña se desistió de sus pretensiones y \ndel procedimiento.", "creacion": "2026-11-27T15:15:37+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/2402-2026_SPC.pdf"}, {"ubi": "2403-2026_SPC.pdf", "nro": "2403-2026/SPC-INDECOPI", "fecha": "2026-06-18", "denunciante": "CRISTINA MARIBEL SICHEZ COBA", "denunciado": "BANCO DE CRÉDITO DEL PERÚ S.A.", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nMediante Resolución 0588-2025/INDECOPI-LAL del 20 de junio de 2025, la \nComisión de la Oficina Regional del Indecopi de La Libertad -en adelante, la \nComisión- declaró, entre otro1, fundada la denuncia interpuesta el 27 de \nnoviembre de 2024 por la señora Cristina Maribel Sichez Coba -en adelante, \nla señora Sichez- contra Banco de Crédito del Perú S.A. -en adelante, el \nBanco-, toda vez que no adoptó las medidas de seguridad necesarias para \ndebitar : a) Una operación de S/ 19 903,00 de su Cuenta Digital ***-******* \n0053, sancionándolo con 6,89 UIT; y, b) Una operación de S/ 2 000,00 de su \nCuenta Corriente ***-*******0001, sancionándolo con 1 UIT. Asimismo, le \nordenó el cumplimiento de una medida correctiva, condenándolo al pago de \nlas costas y de los costos del procedimiento y disponiendo su inscripción en el \nRegistro de Infracciones y Sanciones del Indecopi. \n \n2. \nEl 21 de julio de 2025, el Banco apeló la Resolución 0588-2025/INDECOPI-\nLAL en los extremos señalados en el párrafo precedente y remitió el \ndesistimiento de sus pretensiones y del procedimiento suscrito por la señora \nSichez2.", "creacion": "2026-11-27T15:15:37+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/2403-2026_SPC.pdf"}, {"ubi": "2283-2026_SPC.pdf", "nro": "2283-2026/SPC-INDECOPI", "fecha": "2026-06-15", "denunciante": "GLORIA SADITH OCHOA RAMÍREZ", "denunciado": "INFINANCE XP S.A.", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nPor Resolución 1 del 1 de marzo de 2024, la Secretaría Técnica de la Comisión \nde Protección al Consumidor – Sede Lima Sur N° 1 -en adelante, la Secretaría \nTécnica de la Comisión- admitió a trámite la denuncia interpuesta el 5 de enero \nde 2024 por la señora Gloria Sadith Ochoa Ramírez -en adelante, la señora \nOchoa- contra Infinance XP S.A.1 -en adelante, Infinance-, por las siguientes \npresuntas infracciones de la Ley 29571, Código de Protección y Defensa del \nConsumidor -en adelante, el Código-: \n \ni) \nDe los artículos 18 y 19, dado que no habría adoptado las medidas de seguridad \npertinentes al permitir que se realicen 2 operaciones no reconocidas efectuadas \ncon la Tarjeta de Crédito 4040*********4734 de la señora Ochoa -en adelante, \nla tarjeta de crédito). \nii) \nDel numeral 88.1 del artículo 88, dado que no habría atendido de manera \nadecuada el reclamo consignado en la Hoja de Reclamación 2635631 del 6 de \nsetiembre de 2023, interpuesto por la denunciante. \niii) \nDel literal b) del numeral 1.1 del artículo 1 y del artículo 2, dado que no habría \ncumplido con atender adecuadamente el requerimiento de información \nexpuesto en la Hoja de Reclamación 15656 del 2 de noviembre de 2023 \ninterpuesto por la denunciante. \niv) \nDe los artículos 18 y 19, en la medida que habría incrementado indebidamente \nla línea de crédito de la tarjeta de crédito de S/ 1 200,00 a S/ 24 200,00. \n \n2. \nEl 13 de febrero de 2025, Infinance se allanó a las imputaciones efectuadas \npor la Comisión y solicitó que se le impongan amonestaciones. \n \n \n1  \nAntes Financiera Oh S.A. con RUC: 20522291201 y domicilio fiscal ubicado en: Av. Aviación Nro. 2405 (Piso 9 - \nEdificio San Sebastián), San Borja, Lima, Lima. \n\nTRIBUNAL DE DEFENSA DE LA COMPETENCIA \nY DE LA PROPIEDAD INTELECTUAL \nSala Especializada en Protección al Consumidor \n \nRESOLUCIÓN 2283-2026/SPC-INDECOPI \n \nEXPEDIENTE 0032-2024/CC1 \n \n \n \nM-SPC-13/1B \n2/4 \n \nINSTITUTO NACIONAL DE DEFENSA DE LA COMPETENCIA Y DE LA PROTECCIÓN DE LA PROPIEDAD INTELECTUAL \nCalle De la Prosa 104, San Borja, Lima 41 - Perú Telf: 224 7800 / Fax: 224 0348 \nE-mail: postmaster@indecopi.gob.pe / Web: www.indecopi.gob.pe \n3. \nMediante Resolución 1634-2025/CC1 del 23 de mayo de 20252, la Comisión \ndeclaró fundada la denuncia en todos sus extremos, atendiendo al \nallanamiento \nde \nInfinance, \nsancionándolo \ncon \n4 \namonestaciones, \ncondenándolo al pago de las costas del procedimiento, exonerándolo del pago \nde los costos y disponiendo su inscripción en el Registro de Infracciones y \nSanciones del Indecopi. \n \n4. \nEl 20 de junio de 2025, Infinance apeló la Resolución 1634-2025/CC1 en los \nextremos de las amonestaciones impuestas y solicitó que se convoque a las \npartes a una audiencia de conciliación.  \n \n5. \nEl 26 de junio de 2025, Infinance presentó una transacción extrajudicial \ncelebrada con la denunciante. \n \n6. \nCabe precisar que, los extremos donde se determinó la responsabilidad de \nInfinance por su allanamiento, las medidas correctivas ordenadas, la condena \nal pago de las costas del procedimiento, su exoneración del pago de los \ncostos, y su inscripción en el Registro de Infracciones y Sanciones del Indecopi \nhan quedado firmes.", "creacion": "2026-11-26T22:18:17+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/2283-2026_SPC.pdf"}, {"ubi": "2061-2026_SPC.pdf", "nro": "2061-2026/SPC-INDECOPI", "fecha": "2026-06-01", "denunciante": "LILIANA SANTOLALLA SPOHR", "denunciado": "CMAC PIURA S.A.C.", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nPor Resolución 1871-2025/CC1 del 6 de junio de 2025, la Comisión de \nProtección al Consumidor – Sede Lima Sur N° 1 resolvió -entre otros1- lo \nsiguiente:  \ni) \nDeclarar fundada en parte la denuncia interpuesta por la señora Liliana \nSantolalla Spohr (en adelante, la señora Santolalla) contra CMAC Piura \nS.A.C. (en adelante, Caja Piura), con domicilio fiscal ubicado en Jr. \nAyacucho 353 Centro de Piura, distrito, provincia y departamento de \nPiura, por infracción a los artículos 18 y 19 de la Ley 29571, Código de \nProtección y Defensa del Consumidor (en adelante, el Código), en la \nmedida que se ha verificado que la entidad financiera denunciada no \nacreditó haber adoptado las medidas de seguridad para que se realicen \nválidamente dos (2) operaciones no reconocidas, efectuadas con cargo \na la Tarjeta de débito N° 4558*****1614 de titularidad de la denunciante \nel 6 de septiembre de 2023. \nii) \nOrdenar a Caja Piura, en calidad de medida correctiva, que cumpla con \ndevolver los importes de USD 8 287,93 y USD 1 381,85 a la Tarjeta de \nDébito N° 4558******1614 del denunciante. \niii) \nSancionar a Caja Piura con una multa de 11,60 UIT, por infracción de los \nartículos 18 y 19 del Código. \niv) \nCondenar al pago de las costas y costos del procedimiento, además, \ndisponer su inscripción en el Registro de Infracciones y Sanciones del \nIndecopi (en adelante, RIS).   \n \n1  \nAdemás, la Comisión resolvió: i) declarar infundada la denuncia interpuesta por la señora Santolalla contra Caja Piura, por presunta \ninfracción del artículo 88 del Código, en la medida que ha quedado acreditado que la entidad financiera denunciada atendió de manera \nadecuada el reclamo formulado la denunciante el 6 de septiembre de 2023; y, ii) declarar infundada la denuncia por presunta infracción \na los artículos 18 y 19 del Código, en la medida que: (i) ha quedado acreditado que no correspondía que la entidad bancaria denunciada \nevite la realización de las operaciones no reconocidas, como consecuencia de la activación de su sistema de monitoreo; (ii) no se ha \nverificado que la parte denunciada debía impedir la realización de las transferencias interbancarias por encima de S/ 30 000,00 o USD \n9 000,00; y, (iii) no correspondía que se evite la realización de las operaciones no reconocidas por el hecho de haberse efectuado a \ntravés de la banca por internet con dicho medio de pago, puesto que la referida circunstancia, por si sola, no se constituye en suficiente \npara impedir que estas sean efectuadas. \n\nTRIBUNAL DE DEFENSA DE LA COMPETENCIA \nY DE LA PROPIEDAD INTELECTUAL \nSala Especializada en Protección al Consumidor \n \nRESOLUCIÓN 2061-2026/SPC-INDECOPI \n \nEXPEDIENTE 2903-2023/CC1 \n \n \n \nM-SPC-13/1B \n2/3 \n \nINSTITUTO NACIONAL DE DEFENSA DE LA COMPETENCIA Y DE LA PROTECCIÓN DE LA PROPIEDAD INTELECTUAL \nCalle De la Prosa 104, San Borja, Lima 41 - Perú Telf: 224 7800 / Fax: 224 0348 \nE-mail: postmaster@indecopi.gob.pe / Web: www.indecopi.gob.pe \n2. \nEl 30 de junio de 2025, Caja Piura apeló la Resolución 1871-2025/CC1, en los \nextremos que resultaban contrarios a sus intereses. \n \n3. \nEl 16 de abril de 2026 se llevó a cabo una audiencia de conciliación ante el \nIndecopi, oportunidad en que las partes alcanzaron un acuerdo conciliatorio.", "creacion": "2026-11-26T22:18:17+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/2061-2026_SPC.pdf"}, {"ubi": "1742-2026_SPC.pdf", "nro": "1742-2026/SPC-INDECOPI", "fecha": "2026-05-13", "denunciante": "IVÁN CARTER COTRINA ANGULO", "denunciado": "CMAC PIURA S.A.C.", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nPor Resolución 0577-2025/INDECOPI-LAL del 20 de junio de 2025, la \nComisión de la Oficina Regional del Indecopi de La Libertad -en adelante, la \nComisión- declaró fundada la denuncia interpuesta por el señor Iván Carter \nCotrina Angulo -en adelante, el señor Cotrina- contra CMAC Piura S.A.C. -en \nadelante, CMAC-, toda vez que: i) le atribuyó el Crédito 072655 con garantía \nde plazo fijo por S/ 10 000,00 que no solicitó ni autorizó, sancionándola con \n11,60 UIT; ii) le atribuyó el Crédito 072665 con garantía de plazo fijo por S/ 10 \n000,00 que solicitó ni autorizó, sancionándola con 11,60 UIT; iii) no adoptó las \nmedidas de seguridad necesarias para cargar 2 operaciones a su Cuenta de \nAhorros Soles 210******147, sancionándola con 9,65 UIT; y, iv) debitó \nindebidamente de dicha cuenta el monto de S/ 23,70 por concepto de seguro \nde desgravamen, sancionándola con 0,50 UIT. Asimismo, le ordenó medidas \ncorrectivas, la condenó al pago de las costas del procedimiento y dispuso su \ninscripción en el Registro de Infracciones y Sanciones del Indecopi. \n \n2. \nEl 21 de julio de 2025, CMAC apeló la Resolución 0577-2025/INDECOPI-LAL. \nPosteriormente, el 25 de febrero de 2026, presentó el desistimiento de las \npretensiones y del procedimiento suscrito por el denunciante y una transacción \nextrajudicial suscrita por ambas partes, cuyas firmas fueron legalizadas \nnotarialmente1.", "creacion": "2026-11-26T22:18:17+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/1742-2026_SPC.pdf"}, {"ubi": "1481-2026_SPC.pdf", "nro": "1481-2026/SPC-INDECOPI", "fecha": "2026-04-27", "denunciante": "JOSÉ MANUEL MILLONES PÉREZ", "denunciado": "BANCO DE CRÉDITO DEL PERÚ S.A.", "motivo": "", "estado": "extraido", "estado_label": "Extraído", "color": "#1D4ED8", "error": "", "antecedentes": "1. \nMediante Resolución 2719-2025/CC1 del 4 de agosto de 2025, la Comisión de \nProtección al Consumidor – Sede Lima Sur N° 1 —la Comisión— declaró \nfundada la denuncia interpuesta el 26 de noviembre de 2024 por el señor José \nManuel Millones Pérez —el señor Millones— contra Banco de Crédito del Perú \nS.A. —el Banco— por no acreditar la validez de ocho (8) operaciones no \nreconocidas cargadas en la cuenta de ahorros Nro. 193-*******414-0-19, así \ncomo por no impedir la realización de operaciones por los montos de  \nS/ 4 100,00 y S/ 4 000,00, sancionándolo con 2,32 UIT. Asimismo, ordenó el \ncumplimiento de una medida correctiva, el pago de las costas y costos del \nprocedimiento, así como su inscripción en el Registro de Infracciones y \nSanciones del Indecopi. \n \n2. \nEl 29 de agosto de 2025, el Banco interpuso recurso de apelación contra la \nResolución 2719-2025/CC1. \n \n3. \nEl 29 de enero de 2026, el Banco solicitó a la Sala Especializada en Protección \nal Consumidor la convocatoria a una audiencia de conciliación, la cual se llevó \na cabo el 16 de abril de 2026, arribando las partes a un acuerdo conciliatorio.", "creacion": "2026-11-26T22:18:17+00:00", "actualizacion": "2026-11-27T15:16:16+00:00", "pdf": "../insumos/1481-2026_SPC.pdf"}];
+  var BY = {}; DATA.forEach(function(d){ BY[d.ubi]=d; });
+  function $(s){ return document.querySelector(s); }
+  function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function norm(s){ return String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+  function toast(msg){ var t=$("#toast"); if(!t)return; t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show");},2200); }
+
+  try{
+    var root=document.documentElement;
+    var tbody=$("#tbody"), rows=$all("#tbody tr");
+    var state={q:"",estado:"todos",motivo:"",entidad:"",sort:"fecha_desc"};
+
+    /* ---- tema ---- */
+    function setTheme(t){ root.setAttribute("data-theme",t); try{localStorage.setItem("rep-theme",t);}catch(e){}
+      var moon=$(".ic-moon"),sun=$(".ic-sun"); if(moon&&sun){moon.style.display=t==="dark"?"none":"";sun.style.display=t==="dark"?"":"none";} }
+    var saved=null; try{saved=localStorage.getItem("rep-theme");}catch(e){}
+    setTheme(saved||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+    $("#theme-btn").addEventListener("click",function(){ setTheme(root.getAttribute("data-theme")==="dark"?"light":"dark"); });
+
+    /* ---- densidad ---- */
+    var dBtn=$("#density-btn");
+    function setDensity(d){ root.setAttribute("data-density",d); try{localStorage.setItem("rep-density",d);}catch(e){}
+      dBtn.setAttribute("aria-pressed",d==="compact"?"true":"false"); dBtn.querySelector("span").textContent=d==="compact"?"Cómodo":"Compacto"; }
+    var sd=null; try{sd=localStorage.getItem("rep-density");}catch(e){} setDensity(sd||"comodo");
+    dBtn.addEventListener("click",function(){ setDensity(root.getAttribute("data-density")==="compact"?"comodo":"compact"); });
+
+    /* ---- filtros + orden ---- */
+    function sortRows(){
+      var p=state.sort.split("_"), key=p[0], dir=p[1];
+      var arr=rows.slice();
+      arr.sort(function(a,b){
+        var va=a.getAttribute("data-"+key)||"", vb=b.getAttribute("data-"+key)||"";
+        if(key==="fecha"){ va=va||"0000"; vb=vb||"0000"; }
+        var c=va.localeCompare(vb,"es",{numeric:true,sensitivity:"base"});
+        return dir==="asc"?c:-c;
+      });
+      arr.forEach(function(tr){ tbody.appendChild(tr); });
+      $all("thead th").forEach(function(th){
+        var k=th.getAttribute("data-k"), arrEl=th.querySelector(".arr");
+        th.classList.toggle("sorted",k===key);
+        if(arrEl) arrEl.textContent = k===key ? (dir==="asc"?"↑":"↓") : "↕";
+      });
+    }
+    function apply(){
+      var vis=0;
+      rows.forEach(function(tr){
+        var ok = (!state.q || tr.getAttribute("data-search").indexOf(state.q)>=0)
+          && (state.estado==="todos" || tr.getAttribute("data-estado")===state.estado)
+          && (!state.motivo || tr.getAttribute("data-motivo")===state.motivo)
+          && (!state.entidad || tr.getAttribute("data-entidad")===state.entidad);
+        tr.style.display=ok?"":"none"; if(ok)vis++;
+      });
+      $("#count").innerHTML="Mostrando <b>"+vis+"</b> de "+rows.length;
+      $("#empty-filter").style.display=vis?"none":"block";
+      sortRows();
+    }
+    var q=$("#q"), qc=$("#q-clear");
+    q.addEventListener("input",function(){ state.q=norm(q.value); qc.style.display=q.value?"block":"none"; apply(); });
+    qc.addEventListener("click",function(){ q.value=""; state.q=""; qc.style.display="none"; apply(); q.focus(); });
+    $("#f-motivo").addEventListener("change",function(e){ state.motivo=e.target.value; apply(); });
+    $("#f-entidad").addEventListener("change",function(e){ state.entidad=e.target.value; apply(); });
+    $("#f-sort").addEventListener("change",function(e){ state.sort=e.target.value; apply(); });
+    $all("#chips .chip").forEach(function(ch){
+      ch.addEventListener("click",function(){
+        state.estado=ch.getAttribute("data-estado");
+        $all("#chips .chip").forEach(function(c){ c.setAttribute("aria-pressed", c===ch?"true":"false"); });
+        apply();
+      });
+    });
+    $all("thead th button").forEach(function(b){
+      b.addEventListener("click",function(){
+        var k=b.getAttribute("data-key");
+        var cur=state.sort.split("_");
+        state.sort = (cur[0]===k && cur[1]==="asc") ? k+"_desc" : k+"_asc";
+        $("#f-sort").value=state.sort; apply();
+      });
+    });
+    $("#reset-btn").addEventListener("click",function(){
+      state={q:"",estado:"todos",motivo:"",entidad:"",sort:"fecha_desc"};
+      q.value=""; qc.style.display="none"; $("#f-motivo").value=""; $("#f-entidad").value=""; $("#f-sort").value="fecha_desc";
+      $all("#chips .chip").forEach(function(c){ c.setAttribute("aria-pressed", c.getAttribute("data-estado")==="todos"?"true":"false"); });
+      apply(); toast("Filtros restablecidos");
+    });
+
+    /* ---- export CSV ---- */
+    $("#export-btn").addEventListener("click",function(){
+      var cols=["nro_resolucion","fecha_resolucion","denunciante","denunciado","motivo_reclamo","estado","ubicacion_relativa"];
+      var lines=[cols.join(",")];
+      $all("#tbody tr").forEach(function(tr){
+        if(tr.style.display==="none")return;
+        var d=BY[tr.getAttribute("data-ubi")]; if(!d)return;
+        var vals=[d.nro,d.fecha,d.denunciante,d.denunciado,d.motivo,d.estado,d.ubi];
+        lines.push(vals.map(function(v){ v=String(v==null?"":v); return '"'+v.replace(/"/g,'""')+'"'; }).join(","));
+      });
+      var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+      var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="resoluciones_filtradas.csv";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+      toast("CSV exportado ("+(lines.length-1)+" filas)");
+    });
+
+    /* ---- drawer ---- */
+    var drawer=$("#drawer"), scrim=$("#scrim"), current=null;
+    function field(k,v,wide){ return '<div class="dfield'+(wide?" wide":"")+'"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v||"—")+'</div></div>'; }
+    function openDrawer(ubi){
+      var d=BY[ubi]; if(!d)return; current=d;
+      $("#drawer-title").textContent=d.nro||d.ubi;
+      $("#drawer-badge").innerHTML='<span class="badge" style="--b:'+d.color+'"><i></i>'+esc(d.estado_label)+'</span>';
+      var h='<div class="dgrid">'
+        + field("Fecha de resolución",d.fecha)
+        + field("Motivo (IA)",d.motivo)
+        + field("Denunciante",d.denunciante)
+        + field("Denunciado / entidad",d.denunciado)
+        + field("Ubicación",d.ubi,true)
+        + field("Creado",d.creacion)
+        + field("Actualizado",d.actualizacion)
+        + '</div>';
+      if(d.error){ h+='<div class="callout">'+"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5\"/><path d=\"M12 18h.01\"/></svg>"+'<div><b>Detalle del error:</b> '+esc(d.error)+'</div></div>'; }
+      h+='<p class="dsec-title">Sección de antecedentes</p><div class="ant-box">'+esc(d.antecedentes||"(sin antecedentes extraídos)")+'</div>';
+      $("#drawer-body").innerHTML=h;
+      $("#drawer-pdf").href=d.pdf||"#";
+      drawer.classList.add("open"); drawer.setAttribute("aria-hidden","false"); scrim.classList.add("show");
+      document.body.style.overflow="hidden";
+    }
+    function closeDrawer(){ drawer.classList.remove("open"); drawer.setAttribute("aria-hidden","true"); scrim.classList.remove("show"); document.body.style.overflow=""; current=null; }
+    rows.forEach(function(tr){
+      tr.addEventListener("click",function(e){ if(e.target.closest("a"))return; openDrawer(tr.getAttribute("data-ubi")); });
+    });
+    $("#drawer-close").addEventListener("click",closeDrawer);
+    scrim.addEventListener("click",closeDrawer);
+    document.addEventListener("keydown",function(e){ if(e.key==="Escape")closeDrawer(); });
+    $("#drawer-copy").addEventListener("click",function(){
+      if(!current)return; var txt=JSON.stringify(current,null,2);
+      function ok(){ toast("JSON copiado al portapapeles"); }
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok,function(){fallback();}); } else fallback();
+      function fallback(){ var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");ok();}catch(e){toast("No se pudo copiar");} ta.remove(); }
+    });
+
+    /* ---- scrollspy + reveal ---- */
+    var links=$all("#nav a");
+    if("IntersectionObserver" in window){
+      var spy=new IntersectionObserver(function(es){
+        es.forEach(function(en){ if(en.isIntersecting){ links.forEach(function(l){ l.classList.toggle("active", l.getAttribute("href")==="#"+en.target.id); }); } });
+      },{rootMargin:"-40% 0px -55% 0px"});
+      $all("main section").forEach(function(s){ spy.observe(s); });
+      var rev=new IntersectionObserver(function(es){
+        es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); rev.unobserve(en.target); } });
+      },{threshold:.12});
+      $all(".reveal").forEach(function(el,i){ el.style.transitionDelay=(Math.min(i,8)*60)+"ms"; rev.observe(el); });
+    } else { $all(".reveal").forEach(function(el){ el.classList.add("in"); }); }
+
+    apply();
+  }catch(err){
+    $all(".reveal").forEach(function(el){ el.classList.add("in"); });
+    if(window.console) console.error("Reporte:",err);
+  }
+})();
+</script>
+</body>
+</html>

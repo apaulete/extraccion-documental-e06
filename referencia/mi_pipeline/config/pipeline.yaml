@@ -1,0 +1,4 @@
+entrada: insumos
+salida: resultados
+max_chars_llm: 10000
+modelo: meta/llama-3.1-8b-instruct   # se sobreescribe con NVIDIA_MODEL
